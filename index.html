@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#F97316" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1C1917" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="Fast, private, browser-only web tools. No uploads, no tracking, no accounts." />
+  <link rel="icon" type="image/svg+xml" href="./favicon-light.svg" />
+  <link rel="stylesheet" href="./static/css/app.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" integrity="sha512-z3gLpd7yknf1YoNbCzqRKc4qyor8gaKU1qmn+CShxbuBusANI9QpRohGBreCFkKxLhei6S9CQXFEbbKuqLg0DA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <title>Toolshed — private browser tools</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <button class="brand" id="mobile-menu" aria-label="Open tools menu"><span class="brand-mark"><img src="./favicon-light.svg" class="toolsheed-icon" alt="Toolshed"></span><span>Toolshed</span></button>
+      <div class="search-wrap"><span class="search-icon">⌕</span><input id="search" type="search" placeholder="Search tools" autocomplete="off" /><kbd>Ctrl K</kbd></div>
+      <div class="top-actions"><button class="icon-button" id="theme-toggle" title="Cycle theme" aria-label="Cycle theme"><i class="fa-solid fa-circle-half-stroke"></i></button><button class="icon-button" id="appearance-toggle" title="Skins and palettes" aria-label="Skins and palettes"><i class="fa-solid fa-palette"></i></button><button class="icon-button" id="clear-workspace" title="Clear workspace" aria-label="Clear workspace"><i class="fa-regular fa-rectangle-xmark"></i></button></div>
+    </header>
+    <div class="body-layout">
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-heading"><span>TOOLS</span><span class="privacy-pill">LOCAL ONLY</span></div>
+        <div id="tool-list" role="listbox" aria-label="Available tools"></div>
+        <div class="sidebar-footer">Your data never leaves this device.<br><span>Session state clears when this tab closes.</span></div>
+      </aside>
+      <main class="workspace" id="workspace" aria-live="polite"></main>
+    </div>
+  </div>
+  <div class="toast-region" id="toasts" aria-live="polite"></div>
+  <script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js"></script>
+  <script type="module" src="./static/js/main.js"></script>
+</body>
+</html>

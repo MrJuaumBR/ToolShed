@@ -1,5 +1,7 @@
+<div style="display: inline-block;">
 <img src="./favicon-dark.svg" style="min-height: 32px; max-height: 256px; height: 5vw">
 <img src="./favicon-light.svg" style="min-height: 32px; max-height: 256px; height: 5vw">
+</div>
 <hr>
 
 # ToolShed

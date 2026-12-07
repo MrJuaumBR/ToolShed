@@ -1,0 +1,20 @@
+{
+  "server": {
+    "name": "ToolShed SMP",
+    "motd": "Welcome to ToolShed SMP!",
+    "port": 25565,
+    "online-mode": true
+  },
+  "world": {
+    "seed": "toolshed-demo",
+    "difficulty": "hard",
+    "pvp": true,
+    "max-players": 20
+  },
+  "features": {
+    "command-blocks": true,
+    "keep-inventory": false,
+    "whitelist": false,
+    "resource-pack": null
+  }
+}

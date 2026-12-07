@@ -1,0 +1,24 @@
+{
+  "server": "ToolShed SMP",
+  "online": true,
+  "players": [
+    {
+      "name": "Alex",
+      "uuid": "00000000-0000-0000-0000-000000000001",
+      "role": "builder",
+      "level": 42
+    },
+    {
+      "name": "Steve",
+      "uuid": "00000000-0000-0000-0000-000000000002",
+      "role": "moderator",
+      "level": 58
+    },
+    {
+      "name": "Casey",
+      "uuid": "00000000-0000-0000-0000-000000000003",
+      "role": "adventurer",
+      "level": 27
+    }
+  ]
+}

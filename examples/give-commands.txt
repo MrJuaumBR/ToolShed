@@ -1,0 +1,6 @@
+# Minecraft 1.21+ component examples
+/give @p minecraft:diamond_sword[custom_name='{"text":"Stormbringer","color":"aqua","bold":true}',lore=['{"text":"Forged for the ToolShed SMP","color":"gray"}'],enchantments={levels:{"minecraft:sharpness":5,"minecraft:unbreaking":3}},unbreakable={},custom_model_data=1201] 1
+/give @p minecraft:diamond_pickaxe[custom_name='{"text":"Deep Miner","color":"blue"}',enchantments={levels:{"minecraft:efficiency":5,"minecraft:fortune":3,"minecraft:unbreaking":3}},unbreakable={}] 1
+
+# Minecraft 1.20 and older NBT-style example
+/give @p minecraft:diamond_sword{display:{Name:'{"text":"Stormbringer","color":"aqua","bold":true}',Lore:['{"text":"Forged for the ToolShed SMP","color":"gray"}']},Enchantments:[{id:"minecraft:sharpness",lvl:5s},{id:"minecraft:unbreaking",lvl:3s}],Unbreakable:1b,CustomModelData:1201} 1
