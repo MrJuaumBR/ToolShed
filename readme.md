@@ -7,25 +7,44 @@
 # ToolShed
 Toolshed is a collection of small, useful web tools that run entirely in your browser.
 
-Every tool is a single static HTML file — no backend, no database, no build step, no tracking. Your data never leaves your device. No sign-ups, no ads, no "premium" tiers. Open a tool, do the thing, close the tab.
+Toolshed is a static browser app built from HTML, CSS, and ES modules: no backend, database, build step, tracking, accounts, ads, or paid tiers. Tool data stays on this device except when you explicitly trigger a Discord webhook action; static libraries load from the documented CDNs.
 
 Built with plain HTML, CSS, JavaScript, and Bootstrap 5, and hosted for free on GitHub Pages. Think of it as the toolbox you wish every "free online tool" site was.
 
 ## List of Tools
-1. CSV <-> JSON                  — convert tabular records in both directions
-2. YAML <-> JSON                 — convert configuration data in both directions
-3. JSON Formatter / Validator    — pretty-print, minify, validate, and inspect errors
-4. Base64 Encode / Decode        — text <-> base64, UTF-8 safe
-5. Hash Generator                — SHA-1 / SHA-256 / SHA-384 / SHA-512 (Web Crypto)
-6. UUID v4 Generator             — cryptographically random UUIDs
-7. Password Generator             — length/symbols/ambiguous toggles, crypto random
-8. Word / Character Counter       — words, chars, lines, reading time
-9. Case Converter                 — UPPER, lower, Title, camel, snake, kebab, CONSTANT
-10. Unix Timestamp Converter      — epoch <-> ISO 8601 <-> local, live "now"
-11. Color Converter               — HEX <-> RGB <-> HSL <-> HSV with custom formats
-12. MOTD Editor                   — server MOTDs with §/JSON/MiniMessage output
-13. Effect Command Generator      — modern Minecraft /effect command builder
-14. Give Command Generator        — modern Minecraft /give command builder
+
+Tools are grouped by their sidebar category and listed here in the same order they
+appear in the sidebar. Within each category the order matches the `## Tools`
+section. Tools marked *(v2)* are documented in the Tools section but ship in v2.
+
+### Text
+- Word and Character Counter — words, chars, lines, reading time
+- Case Converter — UPPER, lower, Title, camel, snake, kebab, CONSTANT
+- Markdown Editor and Preview — split-pane editor with live preview and shortcuts *(v2)*
+
+### Code
+- JSON to YAML Converter — convert configuration data in both directions
+- JSON Formatter and Validator — pretty-print, minify, validate, and inspect errors
+- CSV ↔ JSON Converter — convert CSV and JSON data in both directions
+- Base64 Encoder and Decoder — text ↔ base64, UTF-8 safe
+- Hash Generator — SHA-1 / SHA-256 / SHA-384 / SHA-512 (Web Crypto)
+- UUID v4 Generator — cryptographically random UUIDs
+- Password Generator — length/symbols/ambiguous toggles, crypto random
+
+### Time
+- Unix Timestamp Converter — epoch ↔ ISO 8601 ↔ local, live "now"
+
+### Color
+- Color Converter — HEX ↔ RGB ↔ HSL ↔ HSV with custom formats
+- Color Palette Generator — random or base-color palettes, CSS export *(v2)*
+
+### Minecraft
+- MOTD Editor — server MOTDs with §/JSON/MiniMessage output
+- Effect Command Generator — modern Minecraft `/effect` command builder
+- Give Command Generator — modern Minecraft `/give` command builder
+
+### Communication
+- Discord Webhook Editor — write, edit, and send Discord webhooks *(v2)*
 
 ## UI / UX
 
@@ -80,9 +99,9 @@ three panes side by side, described in section 4.
 
 ### 3. Sidebar
 
-Categories are static and ordered: Text, Code, Time, Color, and Image (Image is
-reserved for v1.1). Each category header is sticky while its group is in view and is
-clickable to collapse or expand the group.
+Categories are static and ordered: Text, Code, Time, Color, Minecraft, Communication,
+and Image (Image is reserved for v1.1). Each category header is sticky while its
+group is in view and is clickable to collapse or expand the group.
 
 Each tool row shows an icon followed by the tool name. No descriptions in the list.
 Descriptions belong in the pane's empty state, not in the sidebar.
@@ -111,10 +130,12 @@ A maximum of three panes can be open simultaneously. This is a hard limit, not a
 default. Three covers the real workflows (convert in one, verify in another, copy
 from a third) without letting the layout become unusable on smaller screens.
 
-Panes are laid out horizontally with flexbox. Each pane uses `flex: 1 1 0` so all
-open panes share width equally. Panes are never individually resizable. This is
-deliberate: equal widths keep the layout predictable and avoid the ergonomic problems
-that resize handles create on touch devices.
+On desktop, each pane is a movable, resizable window inside the workspace. New windows
+are offset so they can be found, and the focused window is raised above the others.
+Drag a title bar to move it; resize from the east, south, or corner handle. Windows stay
+inside the workspace and have a 280 × 220 px minimum. At widths of 720 px or less,
+windows stack full-width and resize handles are hidden to avoid horizontal overflow.
+Window geometry is saved in `sessionStorage` for the current tab.
 
 The focused pane is the one whose tool currently receives keyboard input. Focus is
 indicated by a 2px brand-orange outline around the pane and by the pane header
@@ -292,8 +313,8 @@ trailing comma after the previous value."
 
 Do not build any of the following:
 
-- Free-floating draggable or resizable windows. Panes are fixed. The point of the
-  layout is predictable structure and mobile support.
+- Windows that escape the workspace bounds. Desktop panels may be moved and resized,
+  but they remain within the workspace and keep usable minimum dimensions.
 - Tabs inside panes. One pane equals one tool. Need another tool? Open another pane.
 - Modals for tool interaction. If a tool needs more space, it should have been a
   larger pane. Modals are reserved for destructive confirmations and the settings
@@ -306,13 +327,15 @@ Do not build any of the following:
 
 ## Tools
 
-Each tool below is a self-contained module conforming to the tool contract in section 5
+Each tool below is a self-contained module in `static/js/tools/` (with its id and
+category registered in `registry.js`) conforming to the tool contract in section 5
 of the UI / UX spec. Every tool runs entirely in the browser. No tool makes a network
-request after page load, and no tool stores data outside `sessionStorage`.
+request after page load except the Discord Webhook Editor, which contacts Discord's
+API only on explicit user action. Tool inputs and drafts use `sessionStorage`.
 
 For each tool the entry lists its id (matching its folder under `/tools/`), its
 category (as shown in the sidebar), a description of what it does, the features it
-ships with in v1, and the behaviors and edge cases it explicitly handles. The "Library"
+ships in the current release, and the behaviors and edge cases it explicitly handles. The "Library"
 line names any CDN dependency; a tool with no library line uses only native browser
 APIs.
 
@@ -755,7 +778,7 @@ and infinite duration only exists from 1.19.4 onward.
 
 - Version serialization is keyed by capability, not by version string. A single
   effect at level II for 30 seconds serializes as:
-  - `1.12`: `/effect @p speed 30 1` — no `give` subcommand, unnamespaced effect
+  - `1.12`: `/effect @p speed 30 1` - no `give` subcommand, unnamespaced effect
     name, seconds in the fourth position.
   - `1.18` / `1.20`: `/effect give @p minecraft:speed 30 1`
   - `1.21` / `26.1`, finite: `/effect give @p minecraft:speed 30 1`
@@ -788,8 +811,8 @@ and infinite duration only exists from 1.19.4 onward.
 
 Builds a valid `/give` command for a chosen Java Edition version. The tool covers
 the full vanilla item registry and the version-specific syntax eras that changed the
-item argument three times between 1.20.5 and 1.21.5. Four item families — potions,
-fireworks, attribute items, and item frames — get guided builders because their
+item argument three times between 1.20.5 and 1.21.5. Four item families - potions,
+fireworks, attribute items, and item frames - get guided builders because their
 payloads are the part users get wrong.
 
 **Features in v1**
@@ -814,7 +837,7 @@ payloads are the part users get wrong.
 
 **Guided builders**
 
-1. **Potions** — covers `potion`, `splash_potion`, `lingering_potion`, and
+1. **Potions** - covers `potion`, `splash_potion`, `lingering_potion`, and
    `tipped_arrow`. Effect list with per-effect duration in **ticks** and amplifier,
    plus a base potion type selector (`water`, `mundane`, `thick`, `awkward`, and the
    named potions) for the non-custom form. Custom effects serialize to
@@ -822,20 +845,20 @@ payloads are the part users get wrong.
    or `potion_contents={custom_effects:[...]}` (1.20.5+, SNBT from 1.21.5).
    The builder states plainly that item durations are finite ticks and links to the
    effect tool for infinite duration, because a potion cannot grant it.
-2. **Fireworks** — flight duration (1–3 by default, hint mentions the pre-1.20.5
+2. **Fireworks** - flight duration (1–3 by default, hint mentions the pre-1.20.5
    practical cap) and an explosion list. Each explosion has a shape (small ball,
    large ball, star, creeper, burst), a color list, a fade-color list, trail, and
    twinkle. Colors are collected as HEX in the UI and packed to the decimal RGB
    integers the format requires, which is the main reason this builder exists.
    Serializes to `Fireworks:{Flight,Explosions:[...]}` (pre-1.20.5) or
    `fireworks={flight_duration,explosions:[...]}` (1.20.5+).
-3. **Attribute items** — attribute type, slot (`any`, `mainhand`, `offhand`, armor
+3. **Attribute items** - attribute type, slot (`any`, `mainhand`, `offhand`, armor
    slots), operation (add value, add multiplier, multiply), amount, and modifier ID.
    Serializes to `AttributeModifiers` NBT (pre-1.21),
    `attribute_modifiers=[...]` (1.20.5–1.20.x), or the 1.21+ component shape with its
    stricter identifier rules. The builder generates a namespaced modifier ID when the
    user leaves it blank, so the command never fails validation on a missing ID.
-4. **Item frames** — normal vs glow as a checkbox that switches the item ID between
+4. **Item frames** - normal vs glow as a checkbox that switches the item ID between
    `item_frame` and `glow_item_frame`, plus an "invisible" toggle. Serializes to
    `EntityTag:{Invisible:1b}` (pre-1.20.5) or
    `entity_data={id:"minecraft:item_frame",Invisible:1}` (1.20.5+), with the inner
@@ -847,10 +870,10 @@ the scope, stated plainly.
 
 **Presets**
 
-- **Invisible item frame** — normal and glow, serialized per era.
-- **Speed + Resistance potion** — finite custom effects, for 1.13+ and 1.20.5+.
-- **RGB multi-burst firework** — shape, colors, fade, trail, twinkle.
-- **Growth stick** — attribute modifier on a stick, 1.20.5+.
+- **Invisible item frame** - normal and glow, serialized per era.
+- **Speed + Resistance potion** - finite custom effects, for 1.13+ and 1.20.5+.
+- **RGB multi-burst firework** - shape, colors, fade, trail, twinkle.
+- **Growth stick** - attribute modifier on a stick, 1.20.5+.
 - Each preset declares a minimum version and is disabled, with the reason shown,
   when the selected version cannot express it.
 
@@ -897,7 +920,230 @@ the scope, stated plainly.
   fetched. This keeps the "no network request after page load" guarantee intact
   and means the tool works offline after the shell loads.
 
-  
+### 14. Markdown Editor and Preview
+
+- **id:** `markdown`
+- **category:** Text
+- **Library:** `marked` 12.x, `DOMPurify` 3.x
+
+A split-pane markdown editor. The left side is a markdown source editor with a
+formatting toolbar and keyboard shortcuts; the right side is a live preview rendered
+as sanitized HTML. Edits appear in the preview as the user types, with a short
+debounce.
+
+**Features in v2**
+
+- Split-pane layout: source on the left, preview on the right. On panes narrower
+  than 480px the two stack vertically with a toggle.
+- Formatting toolbar above the editor: bold, italic, strikethrough, heading, link,
+  image, inline code, code block, blockquote, unordered list, ordered list,
+  horizontal rule, table. Each button wraps the selection or inserts the syntax at
+  the cursor.
+- Keyboard shortcuts: `Ctrl+B`/`Cmd+B` bold, `Ctrl+I`/`Cmd+I` italic, `Ctrl+K`/`Cmd+K`
+  link, `Ctrl+Shift+C` code, `Ctrl+Shift+7` ordered list, `Ctrl+Shift+8` unordered
+  list, `Ctrl+Shift+9` blockquote. A collapsible "Shortcuts" panel below the toolbar
+  lists them.
+- Live preview updates 150 ms after the last keystroke. During rapid typing the
+  previous render stays visible; no spinner.
+- Synchronized scroll between editor and preview, suspended for 500 ms after either
+  pane is manually scrolled.
+- Preview is sanitized through `DOMPurify` before rendering. Inline HTML in the
+  source is escaped by default; an "Allow HTML in preview" toggle enables rendering,
+  and DOMPurify still strips scripts, event handlers, and `javascript:` URLs.
+- Copy buttons for rendered HTML and for the raw markdown source.
+- Download buttons: save source as `.md`, save render as `.html`.
+- "Load example" button that loads a document exercising headings, lists, links,
+  code blocks, tables, and blockquotes.
+- Word count and reading-time line at the bottom, using the same calculation as the
+  word counter tool.
+
+**Behaviors and edge cases handled**
+
+- The editor is a `<textarea>`, not a `contenteditable`. Undo/redo and native
+  keyboard behavior are the browser's, and formatting is applied by inserting
+  markdown syntax at the selection. This avoids the selection-loss bugs
+  `contenteditable`-based markdown editors have on Safari.
+- Wrapped text is reselected after insertion so a second shortcut press toggles the
+  formatting off.
+- `Ctrl+K` with no selection inserts `[text](url)` and selects `text`; with a
+  selection it wraps the selection and selects `url` so typing replaces it.
+- Preview links open in a new tab with `rel="noopener noreferrer"`.
+- Malformed markdown (unclosed fence, unclosed emphasis) renders as literal text
+  rather than swallowing the rest of the document.
+- Documents over 200 KB of source throttle the preview debounce to 500 ms and show a
+  "Preview throttled" note in the status bar.
+- GFM tables, task lists, strikethrough, and autolinks are enabled. Footnotes are
+  not, because marked's footnote extension reshapes output in ways users do not
+  expect.
+- Persists the source and toolbar state to `toolshed:markdown` with a 500 ms
+  debounce; restores on mount.
+
+### 15. Discord Webhook Editor
+
+- **id:** `discord-webhook`
+- **category:** Communication
+- **Library:** none (uses `fetch` to the user-supplied webhook URL)
+
+A composer and sender for Discord webhooks. The user pastes a webhook URL, builds a
+message (content and/or embeds), previews it in a Discord-style mock, and sends it.
+Existing messages sent by the same webhook can be fetched, edited, and deleted by
+message ID. Messages can be exported to JSON and loaded back from JSON, so a payload
+can be saved, shared, or versioned outside the tool.
+
+**Features in v2**
+
+- Webhook URL field with inline validation for
+  `https://discord.com/api/webhooks/<id>/<token>` and the `discordapp.com` form. The
+  token is never logged, never placed in the URL hash, and never included in the
+  copyable payload.
+- Message composer with two sections: **Content** (plain text, 2000-character cap
+  with live counter) and **Embeds** (up to 10 per message, each with title,
+  description, URL, color, author name/icon/URL, footer text/icon, image, thumbnail,
+  and up to 25 fields with name/value/inline).
+- Username and avatar URL overrides for the webhook message, plus a TTS toggle.
+- Live Discord-style preview card beside the composer (or below it on narrow panes)
+  approximating Discord's embed rendering: title in blue, description in gray, fields
+  in a grid, footer with timestamp.
+- Send button that POSTs the JSON payload to the webhook URL. A collapsible "Payload"
+  panel shows the exact JSON before sending.
+- Message ID field with **Fetch**, **Edit**, and **Delete** actions. Fetch populates
+  the composer from the message so edits are edit-in-place. Delete requires a
+  two-step confirmation. Message IDs are accepted as snowflakes and as
+  channel-message URLs.
+- **Export JSON** button that downloads the current message as a `.json` file, and a
+  companion **Copy JSON** action that puts the same JSON on the clipboard. The
+  exported document is exactly the payload that would be POSTed (content, embeds,
+  username, avatar_url, tts, and any other top-level fields the composer holds),
+  minus the webhook URL, token, and message ID, which are never written to the
+  export.
+- **Load JSON** button with a file picker, plus drag-and-drop of a `.json` file onto
+  the composer. Loading populates the composer fields from the file, replacing the
+  current message. A small banner confirms what was loaded ("Loaded 2 embeds, 340
+  chars of content") and offers an Undo that restores the previous composer state
+  for the session.
+- Rate-limit handling: reads `X-RateLimit-Remaining`, `X-RateLimit-Reset-After`, and
+  `Retry-After` from Discord's response. When rate-limited, a countdown banner appears
+  and the Send/Edit/Delete buttons are disabled until the window resets.
+- Discord API errors are surfaced in the standard error banner with the response's
+  `code`, `message`, and `errors` fields, plus a hint mapping common codes (10015
+  unknown webhook, 50035 invalid form body, 10008 unknown message, 50005 cannot edit
+  a message authored by another user) to plain language.
+- "Fetch webhook info" button that GETs the webhook URL and shows name, channel ID,
+  guild ID, and avatar, confirming the URL is valid before composing.
+- Copy button for the JSON payload.
+
+**Behaviors and edge cases handled**
+
+- **This tool is the single documented exception to the "no network request after
+  page load" rule.** Every other tool is local; this one contacts `discord.com` and
+  `discordapp.com` only when the user explicitly clicks Send, Fetch, Edit, Delete, or
+  Fetch webhook info. Export, Load, Copy JSON, and all other operations are local.
+  The About page, the tool's empty state, and the `## External sources` whitelist
+  must all state this plainly, and the whitelist must add `discord.com` and
+  `discordapp.com` scoped to this tool.
+- The composer enforces Discord's limits locally before sending: 2000 chars of
+  content, 6000 chars across all embeds per message, 256-char embed title, 4096-char
+  description, 1024-char field name and value, 25 fields per embed, 10 embeds per
+  message. Violations show an inline validation error and disable Send rather than
+  letting Discord reject the request. The same validation runs on loaded JSON, so a
+  file that exceeds limits still loads for editing but keeps Send disabled until the
+  user fixes it, with the violating fields flagged inline.
+- Empty content plus empty embeds is rejected locally (Discord returns 400) with a
+  banner explaining that at least one of content or embeds is required.
+- Embed color is entered as HEX and converted to the decimal integer Discord expects;
+  the preview shows it as the embed card's left border. Export keeps the integer, not
+  the HEX, so the file matches Discord's payload shape.
+- **Export/import round-trips.** Exporting and immediately loading the same file
+  produces an identical composer state and an identical payload on the Payload panel.
+  Fields the composer does not model (for example `allowed_mentions`, `components`,
+  or `flags`) are preserved verbatim through a load-then-export cycle and shown in the
+  Payload panel as "pass-through fields", so importing a hand-written or
+  Discord-generated payload does not silently drop data.
+- **Load accepts two shapes.** A webhook execute payload (`content`, `embeds`,
+  `username`, `avatar_url`, `tts`, ...) loads directly. A Discord message object
+  returned by `GET /channels/{id}/messages/{id}` or by the tool's own Fetch action
+  (which also carries `id`, `channel_id`, `timestamp`, `author`, `webhook_id`, ...)
+  is detected by the presence of `id` + `embeds`/`content` + `timestamp` and its
+  editable fields are extracted; the read-only metadata fields are ignored and noted
+  in the load banner. This means a user can paste a fetched message's JSON and get the
+  composer populated without hand-trimming.
+- A loaded JSON that contains a `webhook` / `url` / `token` field is not used to
+  populate the webhook URL field. The URL field stays under the user's control, and
+  the import banner notes that an embedded URL was ignored for safety.
+- Malformed JSON, a non-object root (array, string, number), or a JSON file over
+  256 KB is rejected with the standard error banner and leaves the current composer
+  state untouched. The hints distinguish "not valid JSON" from "valid JSON but not a
+  message payload".
+- Loading an empty `{}` is accepted and clears the composer to its empty state, with
+  the same Undo offer as any other load.
+- Editing a message the webhook did not send returns Discord's 50005; the tool
+  detects this and hints that the message ID must belong to a message sent by this
+  webhook.
+- Forum-channel webhook URLs and interaction endpoints are detected and rejected with
+  a hint that this tool supports standard channel webhooks only.
+- No `position: fixed`; preview card, payload panel, and error banners stack inline.
+- Persists the composer state (excluding the token, which is stored separately) to
+  `toolshed:discord-webhook` with a 500 ms debounce. The last loaded file's contents
+  are not written to `sessionStorage`; only the resulting composer state is.
+
+### 16. Color Palette Generator
+
+- **id:** `palette`
+- **category:** Color
+- **Library:** none
+
+Generates a color palette and exports it as a CSS file. The user chooses how many
+colors, optionally pins a base color, and either randomizes or derives the palette
+from the base. Individual swatches can be locked and the rest re-rolled.
+
+**Features in v2**
+
+- Color count selector: 3 to 12 colors, defaulting to 5.
+- Base color input (optional). When set, the palette is derived from it using the
+  selected harmony rule; when empty, the palette is fully random.
+- Harmony rule selector, enabled only when a base color is set: Analogous,
+  Complementary, Split-Complementary, Triadic, Tetradic, Monochromatic. Each rule
+  rotates hue around the base and varies saturation and lightness within bounded
+  ranges so the result is usable, not neon.
+- Randomize button regenerates all unlocked swatches. With a base color set, the base
+  swatch stays fixed and the others re-roll within the harmony rule.
+- Per-swatch lock toggle. A "lock all" / "unlock all" pair handles the common case.
+- Each swatch shows the color and its HEX, with RGB and HSL on hover or focus.
+  Clicking a swatch copies its HEX via `ctx.copy`.
+- Output format selector: CSS custom properties, plain HEX list, or SCSS variables.
+  The CSS output includes `:root { --color-1: #...; }` plus a comment header with the
+  generation parameters (base color, harmony rule, count) so a palette is
+  reproducible from the file alone.
+- Contrast row under each swatch showing ratio against white and against black with
+  AA/AAA badges, reusing the color converter's contrast logic.
+- Palette name field used as the CSS comment header and the download filename
+  (`<name>.css`).
+- Persists palette, base color, harmony rule, count, and locks to `toolshed:palette`
+  with a 500 ms debounce.
+
+**Behaviors and edge cases handled**
+
+- Random generation uses `crypto.getRandomValues`, not `Math.random`, for both the
+  initial random palette and the harmony-derived saturation/lightness jitter.
+- Harmony derivation works in HSL, not RGB, because hue rotation and S/L clamping are
+  only meaningful in HSL. The conversion formulas are shared with the color converter
+  rather than duplicated.
+- When the requested count is incompatible with the rule (e.g. 7 colors under
+  Triadic), the extras beyond the rule's natural set are generated as tints and shades
+  of the rule's colors, with a hint explaining this.
+- The palette never produces duplicates: a colliding hue is nudged by 1° and
+  regenerated, up to a bounded number of attempts, before the swatch is left as-is
+  with a warning.
+- Locked swatches are excluded from regeneration but included in the output as fixed
+  custom properties.
+- The download uses the CSS shown in the output panel, not a re-serialization, so
+  what the user sees is what they download.
+- Contrast ratios use the same WCAG relative luminance formula as the color
+  converter, so the two tools never disagree.
+- Swatch grid is responsive: 2 columns at 320px pane width, 3 at 480px, 4 at 640px
+  and above. Swatches never overflow.
+- No `position: fixed`; grid, output, and contrast rows stack inline.
+
 ## External sources
 
 Toolshed does not invent its own ecosystem standards. It inherits them. This section
@@ -999,15 +1245,37 @@ behind a floating tag would silently break the shell.
   inconsistent behaviour for the same input.
 - License: MIT.
 
+**marked 12.x**
+
+- Used for: the Markdown Editor and Preview only.
+- Script: `https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js`
+- Policy: this is the single approved Markdown parser. It exposes a `marked` global.
+  No other Markdown parser is permitted, because mixing parsers would render the same
+  document differently across tools.
+- License: MIT.
+
+**DOMPurify 3.x**
+
+- Used for: the Markdown Editor and Preview only, to sanitize rendered HTML.
+- Script: `https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.min.js`
+- Policy: this is the single approved HTML sanitizer. It exposes a `DOMPurify` global.
+  Every rendered-HTML path in the Markdown tool goes through it; no tool renders
+  untrusted HTML without it.
+- License: MIT.
+
 ### Whitelist
 
 The complete set of external hosts a Toolshed page is allowed to contact:
 
-- `cdn.jsdelivr.net` for Bootstrap and js-yaml.
+- `cdn.jsdelivr.net` for Bootstrap, js-yaml, marked, and DOMPurify.
 - `cdnjs.cloudflare.com` for Font Awesome.
 - `code.jquery.com` for jQuery.
 - `fonts.googleapis.com` and `fonts.gstatic.com` for Google Fonts.
 - `mrjuaumbr.github.io` and `github.com` for links, not for assets.
+- `discord.com` and `discordapp.com` for the Discord Webhook Editor only, and only
+  for requests the user explicitly triggers (Send, Fetch, Edit, Delete, Fetch webhook
+  info). This is the single documented exception to the "no network request after
+  page load" guarantee.
 
 Any request to a host not on this list is a bug. Any new dependency requires three
 things before it can be added: an entry in `external-libs.md` in the skills
@@ -1026,17 +1294,51 @@ the canonical URL is `https://mrjuaumbr.github.io/toolshed/`.
 
 No analytics, no error reporting service, no chat widget, no cookie banner library,
 no A/B testing script, no font icon pack beyond Font Awesome Free, no CSS framework
-beyond Bootstrap, no build tool, and no package manager at runtime. The About page
-states this plainly, because "nothing leaves your browser" is a claim the dependency
-list has to actually support.
+beyond Bootstrap, no build tool, and no package manager at runtime. Tool data stays in
+the browser except for explicit Discord actions; static libraries load from documented
+CDNs, and the About page states this privacy position plainly.
 
 ### Attribution
 
 Each external source is credited in the About page footer with a link to its project
-home and its license. Bootstrap, jQuery, and js-yaml are MIT licensed. Font Awesome
-Free is licensed per its component parts as noted above. Google Fonts families carry
-their own licenses, which are listed on each family's page. Toolshed itself is MIT
-licensed, and the full text is in `LICENSE` at the repository root.
+home and its license. Bootstrap, jQuery, js-yaml, marked, and DOMPurify are MIT
+licensed. Font Awesome Free is licensed per its component parts as noted above.
+Google Fonts families carry their own licenses, which are listed on each family's
+page. Toolshed itself is MIT licensed, and the full text is in `LICENSE` at the
+repository root.
+
+## v2 — Resizable Windows and Three New Tools
+
+v2 adds desktop window movement and resizing to the existing workspace, plus the
+Markdown Editor and Preview, Discord Webhook Editor, and Color Palette Generator.
+This section overrides older fixed-width and no-floating-window statements above.
+
+### Window behavior
+
+- Up to three windows can be open. Drag a title bar to move a window; resize from the
+  east edge, south edge, or bottom-right corner. Windows remain inside the workspace.
+- Desktop minimum size is 280 × 220 px. Resize handles are visible on hover or keyboard
+  focus. At 720 px and narrower, windows stack full-width, the resize handles are
+  hidden, and each window gets a usable minimum height instead of overlapping.
+- Resizing works with a pointer or keyboard. Arrow keys change the active dimension by
+  12 px; Shift+Arrow changes it by 40 px. Home and End move the active dimension to
+  its minimum or maximum. Edge handles expose separator orientation and pixel values
+  to assistive technology.
+- Window position and size are stored per window in `sessionStorage` under
+  `toolshed:geometry`; this state is scoped to the current tab. Closing a window
+  reindexes the remaining geometry. The hash continues to represent open tools and
+  focus, not window dimensions.
+- Resizing an unfocused window does not change which tool receives keyboard input.
+
+### New tools
+
+- **Markdown Editor and Preview** — split-pane editor with toolbar, live sanitized
+  preview, keyboard shortcuts, word count, copy, and download.
+- **Discord Webhook Editor** — payload builder and preview, import/export, and
+  explicitly triggered webhook/message actions. Credentials stay in the current tab
+  and are excluded from exports.
+- **Color Palette Generator** — random and harmony-based palettes with per-color
+  locks, contrast information, and CSS/HEX/SCSS export.
 
 ## Scope
 
@@ -1058,20 +1360,22 @@ be read in one sitting, audited in another, and used for years without an accoun
 
 ### 2. Goals
 
-1. **Everything client-side.** No tool makes a network request after the page loads.
-   No data leaves the browser. Not for analytics, not for errors, not for anything.
+1. **Everything client-side.** Tools run in the browser without a backend. The Discord
+   Webhook Editor contacts Discord's API only on explicit user action. No data leaves
+   the browser for analytics, errors, or anything else.
 2. **Fast.** Every tool mounts in under 50 ms. No spinners on open. No blocking work
    on the input path unless the input is large enough to justify it.
 3. **Consistent.** Every tool looks like every other tool. Same empty state, same
    error format, same copy button, same keyboard behaviour. A user who learns one tool
    has learned the pattern for all of them.
-4. **Composable.** Tools open side by side in panes, up to three at once. The output
-   of one can be copied into the input of another without losing state.
+4. **Composable.** Up to three movable, resizable windows can be open at once. The
+   output of one can be copied into the input of another without losing state.
 5. **Extensible.** Adding a new tool is one folder and one ES module. No build step,
    no registration ceremony beyond a single entry in the tool manifest.
 6. **Honest.** No tracking, no ads, no upsells, no premium tier, no "sign in to save
-   your work". The About page says nothing leaves the browser, and the dependency list
-   has to actually support that claim.
+   your work". The About page states that nothing leaves the browser except the
+   Discord Webhook Editor's explicit user-triggered requests to Discord, and the
+   dependency list has to actually support that claim.
 7. **Sustainable by one person.** The project is maintained by its author, in spare
    time, indefinitely. Every decision weighs maintenance cost against user benefit,
    and the default is to do less.
@@ -1082,8 +1386,8 @@ v1 is done when all of the following are true:
 
 - The shell loads at `https://mrjuaumbr.github.io/toolshed/` and renders the sidebar,
   pane area, and empty state without errors in the browser console.
-- All ten v1 tools are implemented to the tool contract in the UI / UX section and
-  pass a manual smoke test of their listed features.
+- All fourteen v1 tools are implemented to the tool contract in the UI / UX section
+  and pass a manual smoke test of their listed features.
 - Every tool persists its input across pane close and reopen.
 - The hash route round-trips: any workspace state can be encoded in the URL, copied,
   and reopened in a fresh tab.
@@ -1093,29 +1397,34 @@ v1 is done when all of the following are true:
   controls.
 - Every interactive element is reachable by keyboard, and focus is always visible.
 - No tool makes a network request after page load, verified in the browser's network
-  panel.
+  panel. The Discord Webhook Editor is excluded from this check, and its network
+  activity is verified to occur only on explicit user action.
 - Lighthouse reports performance 90 or higher, accessibility 100, best practices 100,
   and SEO 90 or higher on the landing page.
-- The About page exists, states the privacy position, links to the repository, and
-  carries the MIT license notice.
+- The About page exists, states the privacy position (including the Discord
+  exception), links to the repository, and carries the MIT license notice.
 - The README, the UI / UX spec, the Tools section, the External sources section, and
   the About page agree with each other. No contradictions between documents.
 
 ### 4. In scope for v1
 
 - The shell: top bar, sidebar, pane area, empty state.
-- The pane system: open, close, focus, reorder, three-pane maximum, equal widths.
+- The pane system: open, close, focus, move, resize, minimize, and a three-window maximum.
 - Hash-based routing and `sessionStorage` persistence.
 - The visual system defined in the UI / UX section.
-- Ten tools: JSON to YAML, JSON formatter, Base64, hash generator, UUID generator,
-  password generator, word counter, case converter, Unix timestamp converter, and
-  color converter.
+- Fourteen tools: JSON to YAML, JSON formatter, CSV ↔ JSON, Base64, hash generator, UUID
+  generator, password generator, word counter, case converter, Unix timestamp
+  converter, color converter, MOTD editor, effect command generator, and give command
+  generator.
 - The theme toggle cycling light, dark, and system.
 - The search field in the top bar filtering the sidebar list.
 - A toast system for copy confirmations and non-error notices.
 - An error banner format used consistently across every tool.
 - An About page at `/toolshed/about/`.
 - The MIT license and the README.
+
+v2 adds desktop window movement and resizing, plus Markdown Editor and Preview,
+Discord Webhook Editor, and Color Palette Generator.
 
 ### 5. Out of scope permanently
 
@@ -1129,14 +1438,15 @@ stated so they do not get proposed again in six months:
 - **Cloud storage or cross-device sync.** `sessionStorage` is the entire persistence
   story. A user who wants their data across devices should use the file download
   button.
-- **Analytics, tracking, telemetry, error reporting services.** Not even "privacy-
-  friendly" ones. The "nothing leaves your browser" claim is the product.
+- **Analytics, tracking, telemetry, or error reporting services.** Not even
+  "privacy-friendly" ones. Tool data stays in the browser except for explicit Discord
+  webhook actions initiated by the user; static libraries load from the documented CDNs.
 - **Ads, sponsorships, paid tiers, donation prompts inside the tools.** The project
   is free and unmonetized, and nothing in the interface should imply otherwise.
 - **Browser extensions or native apps.** Toolshed is a web page, not a wrapper
   around one.
-- **Free-floating draggable or resizable windows.** Panes are fixed. This is a
-  design decision, not a limitation.
+- **Windows that escape the workspace bounds.** Desktop windows can be moved and
+  resized, but stay inside the workspace and retain usable minimum dimensions.
 - **Tabs inside panes.** One pane equals one tool.
 - **Modals for tool interaction.** Modals are reserved for destructive confirmations
   and the settings menu.

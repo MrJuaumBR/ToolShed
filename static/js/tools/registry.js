@@ -14,6 +14,9 @@ import {
   mountMinecraftEffectGenerator,
   mountMinecraftGiveGenerator,
 } from "./basic.js";
+import { mountMarkdown } from "./markdown.js";
+import { mountDiscordWebhook } from "./discord-webhook.js";
+import { mountPalette } from "./palette.js";
 
 export const tools = [
   {
@@ -127,5 +130,29 @@ export const tools = [
     icon: "fa-solid fa-gift",
     keywords: "minecraft give command generator item",
     mount: mountMinecraftGiveGenerator,
+  },
+  {
+    id: "markdown",
+    name: "Markdown Editor and Preview",
+    category: "Text",
+    icon: "fa-brands fa-markdown",
+    keywords: "markdown md editor preview text html gfm",
+    mount: mountMarkdown,
+  },
+  {
+    id: "discord-webhook",
+    name: "Discord Webhook Editor",
+    category: "Communication",
+    icon: "fa-brands fa-discord",
+    keywords: "discord webhook message embed send payload communication",
+    mount: mountDiscordWebhook,
+  },
+  {
+    id: "palette",
+    name: "Color Palette Generator",
+    category: "Color",
+    icon: "fa-solid fa-swatchbook",
+    keywords: "color palette generator harmony hex css scss contrast",
+    mount: mountPalette,
   },
 ];

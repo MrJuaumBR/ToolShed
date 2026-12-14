@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#F97316" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#1C1917" media="(prefers-color-scheme: dark)">
-  <meta name="description" content="Fast, private, browser-only web tools. No uploads, no tracking, no accounts." />
+  <meta name="description" content="Fast, private, browser-based tools. No accounts or tracking; Discord requests happen only when you trigger them." />
   <link rel="icon" type="image/svg+xml" href="./favicon-light.svg" />
   <link rel="stylesheet" href="./static/css/app.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" integrity="sha512-z3gLpd7yknf1YoNbCzqRKc4qyor8gaKU1qmn+CShxbuBusANI9QpRohGBreCFkKxLhei6S9CQXFEbbKuqLg0DA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
@@ -20,15 +20,17 @@
     </header>
     <div class="body-layout">
       <aside class="sidebar" id="sidebar">
-        <div class="sidebar-heading"><span>TOOLS</span><span class="privacy-pill">LOCAL ONLY</span></div>
+        <div class="sidebar-heading"><span>TOOLS</span><span class="privacy-pill">LOCAL BY DEFAULT</span></div>
         <div id="tool-list" role="listbox" aria-label="Available tools"></div>
-        <div class="sidebar-footer">Your data never leaves this device.<br><span>Session state clears when this tab closes.</span></div>
+        <div class="sidebar-footer">Your tools run on this device.<br><span>Only explicit Discord webhook actions contact Discord. Session state clears when this tab closes.</span></div>
       </aside>
       <main class="workspace" id="workspace" aria-live="polite"></main>
     </div>
   </div>
   <div class="toast-region" id="toasts" aria-live="polite"></div>
   <script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" referrerpolicy="no-referrer"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.min.js" referrerpolicy="no-referrer"></script>
   <script type="module" src="./static/js/main.js"></script>
 </body>
 </html>
