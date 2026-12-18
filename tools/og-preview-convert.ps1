@@ -1,0 +1,1 @@
+magick -background none .\og-preview.svg .\static\images\og-preview.png

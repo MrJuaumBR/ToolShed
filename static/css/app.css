@@ -1702,3 +1702,16 @@ body.skin-kaiju-war .workspace {
 .accordion-head.closed i {
   transform: rotate(-90deg);
 }
+/* Pane-aware Give Command layout: preserve the generator logic and version matrix. */
+.give-app{container-type:inline-size}
+.give-main{border:0;box-shadow:none;border-radius:0;overflow:visible}
+.give-actions{display:none}
+.give-heading{padding-top:4px}
+.give-columns{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;padding-inline:12px}
+.give-preview{padding-inline:12px}
+@container (max-width:760px){.give-columns{grid-template-columns:minmax(0,1fr);gap:8px}.give-heading h2{font-size:18px}.give-preview{padding-top:8px}}
+@container (max-width:360px){.give-columns,.give-preview{padding-inline:6px}.item-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.give-field{margin-inline:3px}.preview-actions .btn{width:100%}}
+
+/* Fit-to-pane flex roots for the audio and spreadsheet utilities. */
+
+.pane-body:has(.give-app){flex:1 1 auto;min-height:0;overflow:auto}

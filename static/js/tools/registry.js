@@ -17,6 +17,8 @@ import {
 import { mountMarkdown } from "./markdown.js";
 import { mountDiscordWebhook } from "./discord-webhook.js";
 import { mountPalette } from "./palette.js";
+import { mountAudioVisualizer, mountAudioEditor } from "./audio.js";
+import { mountTable } from "./data.js";
 
 export const tools = [
   {
@@ -155,4 +157,39 @@ export const tools = [
     keywords: "color palette generator harmony hex css scss contrast",
     mount: mountPalette,
   },
+    {
+    id: "audio-visualizer",
+    name: "Audio to Color",
+    category: "Audio",
+    icon: "fa-solid fa-wave-square",
+    keywords: "audio color visualizer spectrum pitch waveform",
+    mount: mountAudioVisualizer,
+  },
+  {
+    id: "audio-editor",
+    name: "Audio Editor",
+    category: "Audio",
+    icon: "fa-solid fa-sliders",
+    keywords: "audio editor trim gain filter eq wav",
+    mount: mountAudioEditor,
+  },
+  {
+    id: "table-viewer",
+    name: "Table Viewer",
+    category: "Data",
+    icon: "fa-solid fa-file-excel",
+    keywords: "xls xlsx csv table spreadsheet",
+    mount: mountTable,
+  }
 ];
+
+export const categories = [
+    "Text",
+    "Code",
+    "Time",
+    "Color",
+    "Minecraft",
+    "Communication",
+    "Data",
+    "Audio"
+  ]

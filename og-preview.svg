@@ -1,0 +1,191 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="Toolshed — Small, private tools that run in your browser">
+  <defs>
+    <!-- Dot grid -->
+    <pattern id="dot-grid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="1.5" cy="1.5" r="1.5" fill="#FAFAF9" fill-opacity="0.055"/>
+    </pattern>
+
+    <!-- Warm ambient glow behind mark -->
+    <radialGradient id="ambient" cx="50%" cy="30%" r="48%">
+      <stop offset="0%" stop-color="#F97316" stop-opacity="0.20"/>
+      <stop offset="55%" stop-color="#FACC15" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#1C1917" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Logo mark gradient -->
+    <linearGradient id="mark-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F97316"/>
+      <stop offset="100%" stop-color="#EA580C"/>
+    </linearGradient>
+
+    <!-- Clip for toolbox body -->
+    <clipPath id="toolbox-clip">
+      <rect x="552" y="140" width="96" height="66" rx="12"/>
+    </clipPath>
+
+    <!-- Soft shadow for mark -->
+    <filter id="mark-shadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="10" stdDeviation="18" flood-color="#F97316" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+
+  <!-- Base surface -->
+  <rect width="1200" height="630" fill="#1C1917"/>
+  <rect width="1200" height="630" fill="url(#ambient)"/>
+  <rect width="1200" height="630" fill="url(#dot-grid)"/>
+
+  <!-- =========================================================
+       Background floating tool cards
+       ========================================================= -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+
+    <!-- 1. JSON / YAML braces -->
+    <g transform="translate(104 96) rotate(-10)" opacity="0.22">
+      <rect x="0" y="0" width="68" height="68" rx="15" fill="#292524" stroke="#3F3B38" stroke-width="1.5"/>
+      <path d="M27 20c-5 0-8 3-8 8v4c0 3-2 5-5 5 3 0 5 2 5 5v4c0 5 3 8 8 8M41 20c5 0 8 3 8 8v4c0 3 2 5 5 5-3 0-5 2-5 5v4c0 5-3 8-8 8" stroke="#FACC15" stroke-width="3.2" fill="none"/>
+    </g>
+
+    <!-- 2. Audio waveform -->
+    <g transform="translate(268 68) rotate(-4)" opacity="0.18">
+      <rect x="0" y="0" width="68" height="68" rx="15" fill="#292524" stroke="#3F3B38" stroke-width="1.5"/>
+      <path d="M14 34h4l4-12 5 24 5-32 5 38 5-30 5 22 4-10h5" stroke="#F97316" stroke-width="3.2" fill="none"/>
+    </g>
+
+    <!-- 3. Table / Spreadsheet -->
+    <g transform="translate(864 68) rotate(5)" opacity="0.18">
+      <rect x="0" y="0" width="68" height="68" rx="15" fill="#292524" stroke="#3F3B38" stroke-width="1.5"/>
+      <rect x="15" y="16" width="38" height="36" rx="4" stroke="#A8A29E" stroke-width="2.5" fill="none"/>
+      <path d="M15 27h38M15 38h38M28 16v36M40 16v36" stroke="#A8A29E" stroke-width="2.2"/>
+    </g>
+
+    <!-- 4. Terminal / Minecraft command -->
+    <g transform="translate(1024 96) rotate(10)" opacity="0.22">
+      <rect x="0" y="0" width="68" height="68" rx="15" fill="#292524" stroke="#3F3B38" stroke-width="1.5"/>
+      <path d="M18 24l10 10-10 10M34 45h16" stroke="#F97316" stroke-width="3.4" fill="none"/>
+    </g>
+
+    <!-- 5. Hash generator -->
+    <g transform="translate(72 276) rotate(7)" opacity="0.16">
+      <rect x="0" y="0" width="68" height="68" rx="15" fill="#292524" stroke="#3F3B38" stroke-width="1.5"/>
+      <path d="M26 16l-4 36M42 16l-4 36M16 27h38M14 41h38" stroke="#FACC15" stroke-width="3" fill="none"/>
+    </g>
+
+    <!-- 6. Color palette -->
+    <g transform="translate(1060 274) rotate(-8)" opacity="0.17">
+      <rect x="0" y="0" width="68" height="68" rx="15" fill="#292524" stroke="#3F3B38" stroke-width="1.5"/>
+      <circle cx="25" cy="27" r="7" stroke="#F97316" stroke-width="2.8" fill="none"/>
+      <circle cx="43" cy="27" r="7" stroke="#FACC15" stroke-width="2.8" fill="none"/>
+      <circle cx="34" cy="43" r="7" stroke="#DC2626" stroke-width="2.8" fill="none"/>
+    </g>
+
+    <!-- 7. Case / Text converter -->
+    <g transform="translate(164 494) rotate(8)" opacity="0.18">
+      <rect x="0" y="0" width="68" height="68" rx="15" fill="#292524" stroke="#3F3B38" stroke-width="1.5"/>
+      <path d="M22 44L33 20l11 24M25 37h16M45 44V26" stroke="#A8A29E" stroke-width="3.2" fill="none"/>
+    </g>
+
+    <!-- 8. Timestamp / Clock -->
+    <g transform="translate(318 506) rotate(3)" opacity="0.16">
+      <rect x="0" y="0" width="68" height="68" rx="15" fill="#292524" stroke="#3F3B38" stroke-width="1.5"/>
+      <circle cx="34" cy="34" r="17" stroke="#F97316" stroke-width="3"/>
+      <path d="M34 23v11l8 5" stroke="#F97316" stroke-width="3"/>
+    </g>
+
+    <!-- 9. Audio sliders / EQ -->
+    <g transform="translate(814 506) rotate(-3)" opacity="0.16">
+      <rect x="0" y="0" width="68" height="68" rx="15" fill="#292524" stroke="#3F3B38" stroke-width="1.5"/>
+      <path d="M22 18v32M34 18v32M46 18v32" stroke="#A8A29E" stroke-width="2.5"/>
+      <circle cx="22" cy="39" r="4" fill="#292524" stroke="#F97316" stroke-width="2.8"/>
+      <circle cx="34" cy="26" r="4" fill="#292524" stroke="#FACC15" stroke-width="2.8"/>
+      <circle cx="46" cy="43" r="4" fill="#292524" stroke="#F97316" stroke-width="2.8"/>
+    </g>
+
+    <!-- 10. Discord / Webhook bubble -->
+    <g transform="translate(968 494) rotate(-9)" opacity="0.18">
+      <rect x="0" y="0" width="68" height="68" rx="15" fill="#292524" stroke="#3F3B38" stroke-width="1.5"/>
+      <path d="M18 22h32a5 5 0 0 1 5 5v14a5 5 0 0 1-5 5H32l-9 8v-8h-5a5 5 0 0 1-5-5V27a5 5 0 0 1 5-5z" stroke="#A8A29E" stroke-width="2.8" fill="none"/>
+      <circle cx="27" cy="34" r="2.5" fill="#FACC15"/>
+      <circle cx="34" cy="34" r="2.5" fill="#FACC15"/>
+      <circle cx="41" cy="34" r="2.5" fill="#FACC15"/>
+    </g>
+  </g>
+
+  <!-- =========================================================
+       Centerpiece: Mark
+       ========================================================= -->
+  <g filter="url(#mark-shadow)">
+    <rect x="526" y="82" width="148" height="148" rx="34" fill="url(#mark-grad)"/>
+    <rect x="526" y="82" width="148" height="148" rx="34" fill="none" stroke="#FACC15" stroke-opacity="0.35" stroke-width="1.5"/>
+
+    <!-- Toolbox handle -->
+    <path d="M574 142v-17a11 11 0 0 1 11-11h30a11 11 0 0 1 11 11v17"
+          fill="none" stroke="#272320" stroke-width="12" stroke-linecap="round"/>
+
+    <!-- Toolbox body -->
+    <g clip-path="url(#toolbox-clip)">
+      <rect x="552" y="140" width="96" height="66" fill="#272320"/>
+      <rect x="552" y="140" width="96" height="18" fill="#352F2B"/>
+      <rect x="552" y="163" width="96" height="11" fill="#FACC15"/>
+    </g>
+  </g>
+
+  <!-- =========================================================
+       Typography (Inter → Roboto → fallback)
+       ========================================================= -->
+  <g text-anchor="middle"
+     font-family="'Inter', 'Roboto', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+    <text x="600" y="314" fill="#FAFAF9" font-size="84" font-weight="700" letter-spacing="-2">Toolshed</text>
+    <text x="600" y="364" fill="#A8A29E" font-size="26" font-weight="400">Small, private tools that run entirely in your browser.</text>
+  </g>
+
+  <!-- =========================================================
+       Category pills
+       ========================================================= -->
+  <g font-family="'Inter', 'Roboto', 'Helvetica Neue', Helvetica, Arial, sans-serif"
+     font-size="16" font-weight="700" text-anchor="middle">
+
+    <!-- Text -->
+    <rect x="226" y="404" width="74" height="34" rx="17" fill="#292524" stroke="#F97316" stroke-opacity="0.55"/>
+    <text x="263" y="426" fill="#FDBA74">Text</text>
+
+    <!-- Code -->
+    <rect x="312" y="404" width="76" height="34" rx="17" fill="#292524" stroke="#F97316" stroke-opacity="0.55"/>
+    <text x="350" y="426" fill="#FDBA74">Code</text>
+
+    <!-- Time -->
+    <rect x="400" y="404" width="76" height="34" rx="17" fill="#292524" stroke="#F97316" stroke-opacity="0.55"/>
+    <text x="438" y="426" fill="#FDBA74">Time</text>
+
+    <!-- Color -->
+    <rect x="488" y="404" width="80" height="34" rx="17" fill="#292524" stroke="#F97316" stroke-opacity="0.55"/>
+    <text x="528" y="426" fill="#FDBA74">Color</text>
+
+    <!-- Audio (highlighted) -->
+    <rect x="580" y="404" width="82" height="34" rx="17" fill="#292524" stroke="#F97316" stroke-opacity="0.95"/>
+    <text x="621" y="426" fill="#FDBA74">Audio</text>
+
+    <!-- Data (highlighted) -->
+    <rect x="674" y="404" width="74" height="34" rx="17" fill="#292524" stroke="#F97316" stroke-opacity="0.95"/>
+    <text x="711" y="426" fill="#FDBA74">Data</text>
+
+    <!-- Minecraft -->
+    <rect x="760" y="404" width="108" height="34" rx="17" fill="#292524" stroke="#F97316" stroke-opacity="0.55"/>
+    <text x="814" y="426" fill="#FDBA74">Minecraft</text>
+
+    <!-- Discord -->
+    <rect x="880" y="404" width="94" height="34" rx="17" fill="#292524" stroke="#F97316" stroke-opacity="0.55"/>
+    <text x="927" y="426" fill="#FDBA74">Discord</text>
+  </g>
+
+  <!-- =========================================================
+       Bottom URL (JetBrains Mono)
+       ========================================================= -->
+  <text x="600" y="532" text-anchor="middle"
+        font-family="'JetBrains Mono', 'JetBrainsMono', 'Roboto Mono', monospace"
+        font-size="19" fill="#78716C" letter-spacing="0.4">
+    mrjuaumbr.github.io/toolshed
+  </text>
+
+  <!-- Inner frame border -->
+  <rect x="0.5" y="0.5" width="1199" height="629" fill="none" stroke="#3F3B38" stroke-width="1"/>
+</svg>

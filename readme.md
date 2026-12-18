@@ -1,6 +1,8 @@
 <div style="display: inline-block;">
-<img src="./favicon-dark.svg" style="min-height: 32px; max-height: 256px; height: 5vw">
-<img src="./favicon-light.svg" style="min-height: 32px; max-height: 256px; height: 5vw">
+<img src="./favicon-dark.svg" style="min-height: 32px; max-height: 15vh; height: auto">
+<img src="./favicon-light.svg" style="min-height: 32px; max-height: 15vh; height: auto">
+<br>
+<img src="./static/images/og-preview.png" style="min-width: 128px; max-width: 35vw; width: auto;">
 </div>
 <hr>
 
@@ -15,7 +17,7 @@ Built with plain HTML, CSS, JavaScript, and Bootstrap 5, and hosted for free on 
 
 Tools are grouped by their sidebar category and listed here in the same order they
 appear in the sidebar. Within each category the order matches the `## Tools`
-section. Tools marked *(v2)* are documented in the Tools section but ship in v2.
+section. Tools marked *(v2)* ship in v2, tools marked *(v3)* ship in v3.
 
 ### Text
 - Word and Character Counter — words, chars, lines, reading time
@@ -38,6 +40,13 @@ section. Tools marked *(v2)* are documented in the Tools section but ship in v2.
 - Color Converter — HEX ↔ RGB ↔ HSL ↔ HSV with custom formats
 - Color Palette Generator — random or base-color palettes, CSS export *(v2)*
 
+### Audio
+- Audio to Color Visualizer — pitch, amplitude, and beat → color, live canvas *(v3)*
+- Audio Editor — waveform, gain, filter, EQ, effects, WAV export *(v3)*
+
+### Data
+- Table Viewer — `.xls`, `.xlsx`, and `.csv` → scrollable table, CSV/TSV/JSON export *(v3)*
+
 ### Minecraft
 - MOTD Editor — server MOTDs with §/JSON/MiniMessage output
 - Effect Command Generator — modern Minecraft `/effect` command builder
@@ -45,7 +54,6 @@ section. Tools marked *(v2)* are documented in the Tools section but ship in v2.
 
 ### Communication
 - Discord Webhook Editor — write, edit, and send Discord webhooks *(v2)*
-
 ## UI / UX
 
 Toolshed is a single-page workspace, not a collection of separate pages. All tools
@@ -99,9 +107,9 @@ three panes side by side, described in section 4.
 
 ### 3. Sidebar
 
-Categories are static and ordered: Text, Code, Time, Color, Minecraft, Communication,
-and Image (Image is reserved for v1.1). Each category header is sticky while its
-group is in view and is clickable to collapse or expand the group.
+Categories are static and ordered: Text, Code, Time, Color, Audio, Data, Minecraft,
+Communication, and Image. Each category header is
+sticky while its group is in view and is clickable to collapse or expand the group.
 
 Each tool row shows an icon followed by the tool name. No descriptions in the list.
 Descriptions belong in the pane's empty state, not in the sidebar.
@@ -132,10 +140,22 @@ from a third) without letting the layout become unusable on smaller screens.
 
 On desktop, each pane is a movable, resizable window inside the workspace. New windows
 are offset so they can be found, and the focused window is raised above the others.
-Drag a title bar to move it; resize from the east, south, or corner handle. Windows stay
-inside the workspace and have a 280 × 220 px minimum. At widths of 720 px or less,
-windows stack full-width and resize handles are hidden to avoid horizontal overflow.
+Drag a title bar to move a window; resize from the east edge, south edge, or
+bottom-right corner. Windows stay inside the workspace and have a 280 × 220 px
+minimum. At widths of 720 px or less, windows stack full-width, the resize handles
+are hidden, and each window gets a usable minimum height instead of overlapping.
 Window geometry is saved in `sessionStorage` for the current tab.
+
+Resizing works with a pointer or keyboard. Arrow keys change the active dimension by
+12 px; Shift+Arrow changes it by 40 px. Home and End move the active dimension to
+its minimum or maximum. Edge handles expose separator orientation and pixel values
+to assistive technology. Resizing an unfocused window does not change which tool
+receives keyboard input.
+
+Window position and size are stored per window in `sessionStorage` under
+`toolshed:geometry`; this state is scoped to the current tab. Closing a window
+reindexes the remaining geometry. The hash continues to represent open tools and
+focus, not window dimensions.
 
 The focused pane is the one whose tool currently receives keyboard input. Focus is
 indicated by a 2px brand-orange outline around the pane and by the pane header
@@ -176,11 +196,11 @@ categories defined in section 3), `icon` (a Font Awesome class), `keywords` (an 
 of strings used by search), and `mount` (a function).
 
 `mount` receives two arguments: `el`, the pane's content element, which is already
-attached to the DOM, and `ctx`, a shell context object providing `focus()`, `close()`,
-`copy(text)`, and `toast(message)`. The function may return a cleanup callback that
-the shell invokes when the pane is closed. Cleanup is only necessary if the tool
-attached listeners to `window` or `document`; listeners on `el` are removed
-automatically when `el` is destroyed.
+attached to the DOM, and `ctx`, a shell context object providing `focus()`,
+`close()`, `copy(text)`, `toast(message)`, and `error(message, hint)`. The function
+may return a cleanup callback that the shell invokes when the pane is closed.
+Cleanup is only necessary if the tool attached listeners to `window` or `document`;
+listeners on `el` are removed automatically when `el` is destroyed.
 
 **Rules for tools.** These are non-negotiable.
 
@@ -219,8 +239,13 @@ which case the hash wins.
 Tool input is stored per-tool under `toolshed:<id>`. It survives pane close, pane
 reopen, reload, and hash changes. It does not survive tab close, because it uses
 `sessionStorage` rather than `localStorage`. This is intentional: shared machines
-should not retain pasted secrets after the tab is closed. Say this explicitly on the
-About page; it is a real selling point.
+should not retain pasted secrets after the tab is closed.
+
+Tools whose input is a binary file (audio, spreadsheets, images) persist their
+*settings* to `sessionStorage` and hold the file in memory for the current tab.
+`sessionStorage` is not used for the file itself, because binary data exceeds the
+~5 MB quota and base64 inflation makes it worse. The tool's empty state states
+plainly that the file is not retained after the tab closes.
 
 A "Clear workspace" item in the settings menu closes all panes and clears every
 `toolshed:*` key in `sessionStorage`. It requires confirmation before proceeding.
@@ -406,7 +431,60 @@ input is not valid.
 - The tool distinguishes between "input is empty" and "input is invalid" so the
   empty state can show its hint instead of an error.
 
-### 3. Base64 Encoder and Decoder
+### 3. CSV ↔ JSON Converter
+
+- **id:** `csv-json`
+- **category:** Code
+- **Library:** none
+
+A two-way converter between CSV and JSON. The direction is controlled by the format
+selector on each panel, so both CSV to JSON and JSON to CSV work from the same pane.
+Conversion runs live as the user types or drops a file.
+
+**Features in v1**
+
+- Live conversion on input.
+- Direction toggle that reverses the input and output panels.
+- Delimiter selector for CSV input: comma, semicolon, tab, or auto-detect (default
+  auto-detect).
+- "First row is header" toggle, defaulting to on. When off, JSON output uses arrays
+  instead of objects.
+- Error banner with line and column numbers when the input is invalid.
+- Copy-to-clipboard button on the output panel.
+- File drag-and-drop onto either panel, plus a download button for the output.
+- "Load example" button.
+- Type inference toggle: when on, numeric strings become numbers and `true`/`false`
+  become booleans; when off, all values are strings. Default off, because CSV has no
+  type information and inference is a guess.
+
+**Behaviors and edge cases handled**
+
+- CSV parsing handles quoted fields with embedded commas, newlines, and doubled
+  quotes (`""` inside a quoted field) per RFC 4180.
+- Delimiter auto-detection samples the first few lines and picks the delimiter with
+  the most consistent field count; a wrong guess is surfaced as a hint with a manual
+  override.
+- Empty cells become `null` by default rather than `""`, so the round-trip does not
+  turn a missing value into an empty string. A toggle switches this to `""` for users
+  who need it.
+- Duplicate header names are suffixed (`name`, `name_2`, `name_3`) so JSON keys stay
+  unique. Original column order is preserved.
+- JSON → CSV flattens nested objects with dot notation (`user.name`) by default, with
+  a toggle to stringify them as JSON instead. Arrays are stringified as JSON, because
+  there is no standard CSV representation.
+- A UTF-8 BOM at the start of the input is stripped before parsing so the first
+  header is not prefixed with `\uFEFF`.
+- JSON output is pretty-printed with 2-space indentation by default; a minify toggle
+  strips it.
+- Very large inputs (over 2 MB) skip live conversion and only convert on explicit
+  action, matching the JSON formatter's rule.
+- The empty state distinguishes "nothing entered" from "input is not valid CSV or
+  JSON" so the hint is accurate.
+- The tool does not attempt to preserve CSV quoting style on the JSON → CSV direction;
+  it quotes any field that contains the delimiter, a quote, or a newline, and leaves
+  the rest unquoted. That matches RFC 4180 and what spreadsheet apps expect.
+
+### 4. Base64 Encoder and Decoder
 
 - **id:** `base64`
 - **category:** Code
@@ -435,7 +513,7 @@ Converts text to Base64 and back. Handles Unicode correctly in both directions.
 - When the URL-safe toggle is enabled, decode mode accepts both standard and URL-safe
   alphabets, and encode mode produces the URL-safe variant.
 
-### 4. Hash Generator
+### 5. Hash Generator
 
 - **id:** `hash`
 - **category:** Code
@@ -468,7 +546,7 @@ so the user does not have to re-run the tool for each one.
 - File mode shows a progress skeleton while hashing runs, and disables the input
   panel until it completes.
 
-### 5. UUID v4 Generator
+### 6. UUID v4 Generator
 
 - **id:** `uuid`
 - **category:** Code
@@ -496,7 +574,7 @@ Generates random UUID version 4 values.
   identifiers and a non-cryptographic source would be a real problem if any of them
   ever touched a security-sensitive context.
 
-### 6. Password Generator
+### 7. Password Generator
 
 - **id:** `password`
 - **category:** Code
@@ -533,7 +611,7 @@ estimate of the password's strength.
   `sessionStorage`. The generated password exists only in the tool's state and is
   destroyed when the pane is closed.
 
-### 7. Word and Character Counter
+### 8. Word and Character Counter
 
 - **id:** `word`
 - **category:** Text
@@ -566,7 +644,7 @@ Counts words, characters, and lines in a block of text, and estimates reading ti
 - The frequency list ignores case by default when grouping, but displays the most
   common casing of each word.
 
-### 8. Case Converter
+### 9. Case Converter
 
 - **id:** `case`
 - **category:** Text
@@ -602,7 +680,7 @@ they need.
   capitalized, small words like "a", "an", "the", "of", "in", "on" are lowercased
   when they are not at the start or end, and every other word is capitalized.
 
-### 9. Unix Timestamp Converter
+### 10. Unix Timestamp Converter
 
 - **id:** `timestamp`
 - **category:** Time
@@ -641,7 +719,7 @@ and provides a live clock showing the current Unix timestamp.
   the tool does not attempt to correct for either, because doing so would produce
   results that disagree with every other timestamp tool the user has.
 
-### 10. Color Converter
+### 11. Color Converter
 
 - **id:** `color`
 - **category:** Color
@@ -684,7 +762,7 @@ derived palette suggestions.
 - The color picker attached to the swatch follows the pane's theme, so in dark mode
   the picker chrome is dark.
 
-### 11. MOTD Editor
+### 12. MOTD Editor
 
 - **id:** `motd`
 - **category:** Minecraft
@@ -734,7 +812,7 @@ card shows exactly what a player would see in the multiplayer menu.
 - No `position: fixed`; the preview card sits inline above the outputs and shrinks
   correctly at 320px pane width.
 
-### 12. Effect Command Generator
+### 13. Effect Command Generator
 
 - **id:** `effect`
 - **category:** Minecraft
@@ -803,7 +881,7 @@ and infinite duration only exists from 1.19.4 onward.
 - No `position: fixed`; the queue and outputs stack inline and stay usable at 320px
   pane width.
 
-### 13. Give Command Generator
+### 14. Give Command Generator
 
 - **id:** `give`
 - **category:** Minecraft
@@ -920,7 +998,7 @@ the scope, stated plainly.
   fetched. This keeps the "no network request after page load" guarantee intact
   and means the tool works offline after the shell loads.
 
-### 14. Markdown Editor and Preview
+### 15. Markdown Editor and Preview
 
 - **id:** `markdown`
 - **category:** Text
@@ -978,7 +1056,7 @@ debounce.
 - Persists the source and toolbar state to `toolshed:markdown` with a 500 ms
   debounce; restores on mount.
 
-### 15. Discord Webhook Editor
+### 16. Discord Webhook Editor
 
 - **id:** `discord-webhook`
 - **category:** Communication
@@ -1086,7 +1164,7 @@ can be saved, shared, or versioned outside the tool.
   `toolshed:discord-webhook` with a 500 ms debounce. The last loaded file's contents
   are not written to `sessionStorage`; only the resulting composer state is.
 
-### 16. Color Palette Generator
+### 17. Color Palette Generator
 
 - **id:** `palette`
 - **category:** Color
@@ -1144,6 +1222,188 @@ from the base. Individual swatches can be locked and the rest re-rolled.
   and above. Swatches never overflow.
 - No `position: fixed`; grid, output, and contrast rows stack inline.
 
+### 18. Audio to Color Visualizer
+
+- **id:** `audio-visualizer`
+- **category:** Audio
+- **Library:** none
+
+A real-time visualizer that maps audio features to color. The user drops a file, the
+tool decodes it, and a canvas renders hue, saturation, brightness, and trails driven
+by pitch, amplitude, spectral shape, and rhythm.
+
+**Features in v3**
+
+- File drop or picker accepting the audio formats the browser can decode (MP3, WAV,
+  OGG, FLAC, M4A).
+- Play, pause, and seek controls.
+- Live canvas render where pitch maps to hue, amplitude maps to saturation and
+  lightness, and beat detection maps to pulse and trail persistence.
+- Mapping mode selector with three presets: **Spectral** (full-spectrum color),
+  **Dominant pitch** (single hue driven by the strongest peak), and **Chroma**
+  (twelve pitch classes mapped to a twelve-hue ring).
+- "Freeze frame" toggle that pauses rendering on the current color state.
+- "Copy palette" button that exports the current dominant colors as a CSS gradient
+  via `ctx.copy`.
+- Download the current canvas frame as a PNG.
+- Settings persisted to `toolshed:audio-visualizer`; the audio file stays in memory
+  for the tab and the empty state says so.
+
+**Behaviors and edge cases handled**
+
+- `AudioContext` is created on the first user gesture (file drop or play), not on
+  mount, because Safari suspends contexts created without a gesture and the shell's
+  mount budget is 50 ms.
+- The file is decoded with `decodeAudioData` in an `OfflineAudioContext` first, then
+  played back through an `AnalyserNode`; a decode failure (unsupported codec, corrupt
+  file) shows the standard error banner with a hint listing the formats the browser
+  rejected.
+- The canvas is sized to its container with a `ResizeObserver` and re-renders cleanly
+  at 320 px pane width, with no fixed positioning and no overflow.
+- Raw FFT data is exponential-smoothed across frames so hue and lightness transition
+  gracefully instead of flickering; the smoothing factor is exposed as a "Smoothness"
+  slider.
+- `requestAnimationFrame` is cancelled on cleanup, the `AudioContext` is closed, and
+  any object URLs are revoked. The tool returns a cleanup callback for this.
+- Beat detection compares short-term energy to a running average and triggers a pulse
+  when the ratio crosses a threshold; a "Sensitivity" slider controls it.
+- Visual output may use arbitrary hues; the palette restriction in section 7 governs
+  shell chrome and tool UI, not canvas output. This is stated in the tool's empty
+  state.
+- The tool respects `prefers-reduced-motion` by defaulting the render rate lower and
+  offering a "static palette only" mode.
+- The **Chroma** mode uses the twelve-bin chromagram from the FFT rather than a pitch
+  detector, which is accurate enough for visualization and avoids a DSP library.
+- No CDN library. The Web Audio API provides everything: `AnalyserNode` for FFT,
+  `AudioBufferSourceNode` for playback, `OfflineAudioContext` for decode.
+
+### 19. Audio Editor
+
+- **id:** `audio-editor`
+- **category:** Audio
+- **Library:** none (v1) — see Behaviors for the pitch-shift deferral
+
+A waveform editor with real-time and offline audio processing. The user loads a file,
+sees its waveform, selects a range, applies gain, filter, EQ, and playback-rate
+adjustments, and exports the result as a WAV file. Everything runs in the browser.
+
+**Features in v3**
+
+- File drop or picker accepting the formats the browser can decode.
+- Waveform canvas with click-to-seek, drag-to-select a range, and zoom.
+- Trim, crop to selection, and fade in / fade out.
+- Volume control via `GainNode`, with real-time preview and a dB scale.
+- Speed control via `playbackRate` (tape-style: changes both speed and pitch, with a
+  note in the UI stating this).
+- Hz filter with a filter-type selector (lowpass, highpass, bandpass, notch) and
+  cutoff and resonance controls, mapped to a `BiquadFilterNode`.
+- A 3-band EQ (low shelf, mid peak, high shelf) with gain sliders, built from three
+  `BiquadFilterNode`s.
+- A small effects rack: delay, distortion (`WaveShaperNode`), and stereo pan, each
+  with a bypass toggle.
+- Play / pause / stop and a seek bar.
+- Export the processed audio as a 16-bit PCM WAV file via `OfflineAudioContext` and a
+  small inline WAV encoder (no library).
+- Settings persisted to `toolshed:audio-editor`; the audio file stays in memory for
+  the tab and the empty state says so.
+
+**Behaviors and edge cases handled**
+
+- **Independent pitch shifting and time stretching are deferred to a later version.**
+  Every library that does this in the browser (SoundTouchJS, Bungee Pitch Shift,
+  Rubber Band WASM) uses an `AudioWorklet`, which is loaded via
+  `audioWorklet.addModule(url)` at runtime — a network request after page load that
+  would violate the success criterion in the Scope section. The tool ships with
+  `playbackRate` only and documents the deferral here and in the empty state. Adding
+  a worklet library later requires an External sources exception, an
+  `external-libs.md` entry, and an update to the About page, per the existing policy.
+- `AudioContext` is created on the first user gesture (file drop or play), not on
+  mount, for Safari's autoplay policy and the 50 ms mount budget.
+- Decoding runs in `OfflineAudioContext` for the initial waveform; long files show
+  the shell's skeleton state while decoding, which is what that state was reserved
+  for in section 9.
+- The waveform is drawn on a canvas at the pane's actual width using
+  `devicePixelRatio` scaling, and re-renders on `ResizeObserver` at 320 px pane width
+  with no overflow.
+- Selection is stored as sample offsets, not pixels, so it survives resize and zoom.
+- Offline rendering for export mirrors the real-time chain: the same `GainNode`,
+  `BiquadFilterNode`, and delay/distortion/pan nodes are recreated in an
+  `OfflineAudioContext` and rendered with the current parameter values, so what the
+  user hears is what they export.
+- WAV encoding is a small function writing a RIFF header, `fmt ` chunk, and `data`
+  chunk in 16-bit little-endian PCM; no library is needed. A `download` attribute on
+  a blob URL triggers the save.
+- Files over 50 MB or over 10 minutes are rejected with a hint to trim elsewhere,
+  because decoding a long stereo file can exceed 50 MB of float32 memory and stall
+  the tab.
+- Object URLs are revoked on cleanup; the `AudioContext` is closed;
+  `requestAnimationFrame` is cancelled. The cleanup callback handles all three.
+- No `position: fixed`. The waveform, controls, and effects stack inline and stay
+  usable at 320 px.
+- Export follows the same "what you see is what you download" rule as the Color
+  Palette Generator: the encoder uses the current parameter values, not a
+  re-serialization that could drift.
+
+### 20. Table Viewer
+
+- **id:** `table-viewer`
+- **category:** Data
+- **Library:** SheetJS Community Edition 0.20.x
+
+A read-only viewer for spreadsheet files. The user drops an `.xls`, `.xlsx`, or `.csv`
+file and gets a scrollable HTML table, a sheet selector when the workbook has multiple
+sheets, and export options that feed the existing JSON tools.
+
+**Features in v3**
+
+- Drop zone or file picker accepting `.xls`, `.xlsx`, and `.csv`.
+- Sheet selector when the workbook has more than one sheet.
+- HTML table with sticky header row, horizontal scroll inside the pane, and a row
+  limit with a "show all" toggle for large sheets.
+- Column visibility toggles, so the user can hide columns they do not need.
+- Sort by clicking a column header.
+- Export the current sheet as CSV, TSV, or JSON — the JSON download is shaped to open
+  directly in the JSON formatter and JSON to YAML tools, matching the "compose, don't
+  navigate" principle.
+- `ctx.copy` button for the current table as TSV.
+- Error banner for malformed files, password-protected workbooks, and unsupported
+  formats.
+- Skeleton loading for files that take longer than 50 ms to parse.
+- Settings persisted to `toolshed:table-viewer`; the file stays in memory for the tab
+  and the empty state says so.
+
+**Behaviors and edge cases handled**
+
+- **SheetJS is the single dependency.** It is on jsDelivr (already whitelisted), parses
+  `.xls`, `.xlsx`, and CSV from an `ArrayBuffer`, and exposes an `XLSX` global. The
+  full build is roughly 900 KB minified because it covers dozens of formats, so the
+  tool loads it on first use rather than in the shell. This is the second documented
+  on-demand exception alongside the Discord Webhook Editor's explicit actions, and it
+  is stated in the External sources section.
+- **Password-protected workbooks** are detected and shown as an error banner: SheetJS
+  Community Edition cannot decrypt them. The hint tells the user to remove the
+  password in a desktop spreadsheet app first, rather than leaving them with a silent
+  failure.
+- **Formula cells** return the cached value, not the formula. This is stated in the
+  tool entry and in the empty state so users do not expect a formula editor. A cell
+  that has a formula with no cached value shows as empty with a tooltip.
+- **Date cells** arrive as serial numbers by default. The tool formats them using the
+  cell's number format when one is present, and shows a hint that the raw value is a
+  serial date when it is not.
+- **Merged cells** surface the value in the top-left cell only, matching how SheetJS
+  models them. The tool does not promise a faithful Excel layout.
+- **CSV delimiter detection** handles commas, semicolons, tabs, and quoted newlines; a
+  manual override is available for files where detection guesses wrong.
+- The row limit defaults to 1,000 rows with a "show all" toggle, because rendering a
+  100,000-row table into the DOM would stall the pane and violate the 50 ms mount
+  budget. The limit is per-sheet and resets when the sheet changes.
+- Column count and width are handled with a horizontal scroll container inside the
+  pane, so a 200-column sheet does not overflow the pane or the workspace, and the
+  table remains usable at 320 px.
+- Files over 10 MB are rejected with a hint to split them, because spreadsheet parsing
+  is memory-heavy and a 10 MB `.xlsx` can expand to hundreds of thousands of cells.
+- No `position: fixed`. The drop zone, table, and export buttons stack inline.
+
 ## External sources
 
 Toolshed does not invent its own ecosystem standards. It inherits them. This section
@@ -1184,6 +1444,19 @@ Toolshed may adopt them where they fit; it is not required to adopt the main sit
 skin. The load order rule from that document applies if they are used: the universal
 CSS loads after project styles, and the universal JavaScript loads after the page and
 its project scripts.
+
+**SheetJS Community Edition 0.20.x**
+
+- Used for: the Table Viewer only.
+- Script: `https://cdn.jsdelivr.net/npm/xlsx@0.20.3/dist/xlsx.full.min.js`
+- Policy: this is the single approved spreadsheet parser. It exposes an `XLSX`
+  global. No other spreadsheet library is permitted, because mixing parsers across
+  tools would produce inconsistent behaviour for the same input. The full build is
+  loaded on first use by the Table Viewer rather than in the shell, because it is
+  roughly 900 KB and most visitors will not open that tool. This is the second
+  documented on-demand load exception alongside the Discord Webhook Editor's explicit
+  actions.
+- License: Apache-2.0.
 
 ### Runtime dependencies
 
@@ -1267,7 +1540,8 @@ behind a floating tag would silently break the shell.
 
 The complete set of external hosts a Toolshed page is allowed to contact:
 
-- `cdn.jsdelivr.net` for Bootstrap, js-yaml, marked, and DOMPurify.
+- `cdn.jsdelivr.net` for Bootstrap, js-yaml, marked, DOMPurify, and the Table Viewer's
+  on-demand SheetJS load.
 - `cdnjs.cloudflare.com` for Font Awesome.
 - `code.jquery.com` for jQuery.
 - `fonts.googleapis.com` and `fonts.gstatic.com` for Google Fonts.
@@ -1276,6 +1550,16 @@ The complete set of external hosts a Toolshed page is allowed to contact:
   for requests the user explicitly triggers (Send, Fetch, Edit, Delete, Fetch webhook
   info). This is the single documented exception to the "no network request after
   page load" guarantee.
+
+Two exceptions to the "no network request after page load" guarantee are documented:
+
+1. **Discord Webhook Editor** — contacts `discord.com` and `discordapp.com` on
+   explicit user action (Send, Fetch, Edit, Delete, Fetch webhook info). This contacts
+   user-supplied endpoints, not a library CDN.
+2. **Table Viewer** — loads SheetJS from `cdn.jsdelivr.net` on first mount in a
+   session, because the library is roughly 900 KB and most visitors will not open the
+   tool. The load is a library fetch, not a data fetch, and it happens once per
+   session.
 
 Any request to a host not on this list is a bug. Any new dependency requires three
 things before it can be added: an entry in `external-libs.md` in the skills
@@ -1307,11 +1591,21 @@ Google Fonts families carry their own licenses, which are listed on each family'
 page. Toolshed itself is MIT licensed, and the full text is in `LICENSE` at the
 repository root.
 
-## v2 — Resizable Windows and Three New Tools
+## v2 — Three New Tools
 
-v2 adds desktop window movement and resizing to the existing workspace, plus the
-Markdown Editor and Preview, Discord Webhook Editor, and Color Palette Generator.
-This section overrides older fixed-width and no-floating-window statements above.
+v2 adds the Markdown Editor and Preview, Discord Webhook Editor, and Color Palette
+Generator. Window movement and resizing are part of the pane system in section 4, not
+a separate version.
+
+### New tools
+
+- **Markdown Editor and Preview** — split-pane editor with toolbar, live sanitized
+  preview, keyboard shortcuts, word count, copy, and download.
+- **Discord Webhook Editor** — payload builder and preview, import/export, and
+  explicitly triggered webhook/message actions. Credentials stay in the current tab
+  and are excluded from exports.
+- **Color Palette Generator** — random and harmony-based palettes with per-color
+  locks, contrast information, and CSS/HEX/SCSS export.
 
 ### Window behavior
 
