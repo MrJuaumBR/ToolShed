@@ -1,6 +1,6 @@
 <div style="display: inline-block;">
-<img src="./favicon-dark.svg" style="min-height: 32px; max-height: 1vh; height: auto">
-<img src="./favicon-light.svg" style="min-height: 32px; max-height: 1vh; height: auto">
+<img src="./favicon-dark.svg" style="min-width: 32px; max-width: 7.5vw; width: 4vw;">
+<img src="./favicon-light.svg" style="min-width: 32px; max-width: 7.5vw; width: 4vw;">
 <br>
 <img src="./static/images/og-preview.png" style="min-width: 128px; max-width: 35vw; width: auto;">
 </div>
